@@ -1,0 +1,39 @@
+{
+  "bind": "127.0.0.1",
+  "port": 8765,
+  "apiToken": "",
+  "stateDir": "",
+  "aliceUrl": "https://alice.yandex.ru/",
+  "browser": {
+    "executablePath": "",
+    "headless": false,
+    "width": 1280,
+    "height": 900,
+    "userDataDir": "",
+    "lang": "ru-RU",
+    "extraArgs": []
+  },
+  "timing": {
+    "answerTimeoutMs": 120000,
+    "stableMs": 2000,
+    "pollMs": 700,
+    "minIntervalMs": 8000,
+    "pageLoadTimeoutMs": 45000
+  },
+  "limits": {
+    "dailyMax": 150,
+    "maxQueue": 10
+  },
+  "cache": {
+    "enabled": true,
+    "ttlMs": 86400000,
+    "maxEntries": 300
+  },
+  "answer": {
+    "maxChars": 4000,
+    "minChars": 1
+  },
+  "log": {
+    "level": "info"
+  }
+}

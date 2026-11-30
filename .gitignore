@@ -1,0 +1,5 @@
+node_modules/
+dist/
+alice-bridge/profile/
+alice-bridge/state/
+*.log

@@ -1,0 +1,20 @@
+{
+  "name": "local-opencode-alice",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local opencode agent + LM Studio, with free Alice AI as an escalation tool via browser automation. Zero npm dependencies.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "bridge": "node alice-bridge/bridge.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "models": "node scripts/lmstudio-models.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "inspect": "node scripts/inspect.mjs",
+    "stop": "node scripts/stop.mjs",
+    "package": "node scripts/package.mjs",
+    "test": "node --test tests/"
+  }
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Fake Alice</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; height: 100vh; display: flex; flex-direction: column; }
+    #chat { flex: 1; overflow: auto; padding: 16px; }
+    .message { margin: 8px 0; padding: 10px 12px; border-radius: 12px; max-width: 80%; white-space: pre-wrap; }
+    .message.user { background: #e8f0fe; margin-left: auto; }
+    .message.bot { background: #f1f1f1; }
+    form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #ddd; }
+    textarea { flex: 1; height: 48px; resize: none; }
+    #stop { display: none; }
+  </style>
+</head>
+<body>
+  <div id="chat"></div>
+  <form id="f">
+    <textarea id="q" placeholder="Спросите Алису"></textarea>
+    <button type="submit" aria-label="Отправить">Отправить</button>
+    <button type="button" id="stop" aria-label="Остановить">Стоп</button>
+  </form>
+  <script>
+    const chat = document.getElementById("chat");
+    const ta = document.getElementById("q");
+    const stop = document.getElementById("stop");
+    const params = new URLSearchParams(location.search);
+    const mode = params.get("mode") || "normal";
+
+    if (mode === "captcha") {
+      const cap = document.createElement("div");
+      cap.className = "SmartCaptcha";
+      cap.textContent = "Подтвердите, что вы не робот";
+      cap.style.cssText = "width:300px;height:100px;background:#fee;margin:20px";
+      document.body.prepend(cap);
+    }
+    if (mode === "login") {
+      ta.remove();
+      const login = document.createElement("div");
+      login.textContent = "Войдите в аккаунт, чтобы продолжить";
+      login.style.cssText = "padding:40px;font-size:20px";
+      document.body.prepend(login);
+    }
+
+    function add(cls, text) {
+      const el = document.createElement("div");
+      el.className = "message " + cls;
+      el.textContent = text;
+      chat.appendChild(el);
+      chat.scrollTop = chat.scrollHeight;
+      return el;
+    }
+
+    document.getElementById("f").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = ta.value.trim();
+      if (!q) return;
+      add("user", q);
+      ta.value = "";
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+
+      const full = "Ответ на «" + q + "». Проверка: 2+2=4. Готово.";
+      const bubble = add("bot", "");
+      stop.style.display = "inline-block";
+      let i = 0;
+      const timer = setInterval(() => {
+        i = Math.min(full.length, i + 2);
+        bubble.textContent = full.slice(0, i);
+        if (i >= full.length) {
+          clearInterval(timer);
+          stop.style.display = "none";
+        }
+      }, 40);
+    });
+  </script>
+</body>
+</html>
