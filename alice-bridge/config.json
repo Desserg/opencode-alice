@@ -6,6 +6,7 @@
   "aliceUrl": "https://alice.yandex.ru/",
   "browser": {
     "executablePath": "",
+    "openOnStart": true,
     "headless": false,
     "width": 1280,
     "height": 900,

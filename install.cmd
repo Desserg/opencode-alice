@@ -7,8 +7,8 @@ set "NODE=%~dp0runtime\node.exe"
 if not exist "%NODE%" (
   where node >nul 2>nul
   if errorlevel 1 (
-    echo [ERROR] Node.js не найден.
-    echo Возьмите full-пакет с runtime\node.exe или установите Node 20+.
+    echo [ERROR] Node.js not found.
+    echo Use the full package with runtime\node.exe or install Node 20+.
     pause
     exit /b 1
   )
@@ -18,6 +18,10 @@ if not exist "%NODE%" (
 "%NODE%" install.mjs %*
 set "RC=%errorlevel%"
 echo.
-if not "%RC%"=="0" echo Установка завершилась с кодом %RC%.
+if not "%RC%"=="0" (
+  echo Installation failed with code %RC%.
+) else (
+  echo Done.
+)
 pause
 exit /b %RC%

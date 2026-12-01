@@ -17,6 +17,8 @@ export const DEFAULT_CONFIG = {
   browser: {
     // Пусто = найти Chrome/Edge автоматически.
     executablePath: "",
+    // Открывать окно браузера сразу при старте моста.
+    openOnStart: true,
     headless: false,
     width: 1280,
     height: 900,

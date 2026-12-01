@@ -81,14 +81,36 @@ export class AliceBrowser {
     this.sessionId = null;
     this.lastError = null;
     this.startedAt = null;
+    this.startPromise = null;
   }
 
   get running() {
     return !!(this.cdp && !this.cdp.closed);
   }
 
+  get ready() {
+    return !!(this.running && this.sessionId);
+  }
+
   async start() {
-    if (this.running) return;
+    if (this.ready) return;
+    if (this.startPromise) return this.startPromise;
+    this.startPromise = this.#startInternal()
+      .then(() => {
+        this.lastError = null;
+      })
+      .catch((err) => {
+        this.lastError = err.message;
+        throw err;
+      })
+      .finally(() => {
+        this.startPromise = null;
+      });
+    return this.startPromise;
+  }
+
+  async #startInternal() {
+    if (this.ready) return;
     const exe = findBrowserExecutable(this.cfg);
     const b = this.cfg.browser;
     fs.mkdirSync(b.userDataDir, { recursive: true });
@@ -149,12 +171,21 @@ export class AliceBrowser {
   }
 
   async restartIfNeeded() {
-    if (!this.running) {
-      this.log.warn("Перезапускаю браузер");
-      this.cdp = null;
-      this.sessionId = null;
-      await this.start();
+    if (this.ready) return;
+    if (this.startPromise) {
+      await this.startPromise;
+      return;
     }
+    this.log.warn("Браузер не готов, запускаю");
+    this.cdp = null;
+    this.sessionId = null;
+    await this.start();
+  }
+
+  async focus() {
+    await this.restartIfNeeded();
+    await this.cdp.send("Page.bringToFront", {}, this.sessionId).catch(() => {});
+    return true;
   }
 
   async eval(expression, timeoutMs = 30000) {
@@ -496,6 +527,8 @@ export class AliceBrowser {
   status() {
     return {
       running: this.running,
+      ready: this.ready,
+      starting: !!this.startPromise,
       startedAt: this.startedAt,
       lastError: this.lastError,
       profile: this.cfg.browser.userDataDir

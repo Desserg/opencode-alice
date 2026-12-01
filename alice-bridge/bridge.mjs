@@ -12,7 +12,7 @@ import {
   ensureStateDir
 } from "./store.mjs";
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 
 function sendJson(res, code, payload) {
   const body = JSON.stringify(payload, null, 2);
@@ -161,6 +161,11 @@ export function createBridge(overrides = {}) {
         return sendJson(res, 200, { status: "ok", ...result });
       }
 
+      if (route === "POST /open") {
+        const result = await queue.run(() => openBrowser());
+        return sendJson(res, 200, { status: "ok", ...result });
+      }
+
       if (route === "POST /shutdown") {
         sendJson(res, 200, { status: "ok" });
         setTimeout(() => shutdown("http"), 100);
@@ -183,6 +188,13 @@ export function createBridge(overrides = {}) {
     await browser.close();
   }
 
+  async function openBrowser() {
+    await browser.ensureAlice();
+    await browser.focus();
+    const url = await browser.eval("location.href").catch(() => "");
+    return { url, browser: browser.status() };
+  }
+
   return {
     cfg,
     log,
@@ -191,13 +203,24 @@ export function createBridge(overrides = {}) {
     queue,
     daily,
     cache,
+    openBrowser,
     async listen() {
       await new Promise((resolve, reject) => {
         server.once("error", reject);
         server.listen(cfg.port, cfg.bind, resolve);
       });
       const addr = server.address();
-      return { port: addr.port, url: `http://${cfg.bind}:${addr.port}` };
+      const url = `http://${cfg.bind}:${addr.port}`;
+      const shouldOpen = cfg.browser.openOnStart !== false && process.env.ALICE_NO_OPEN !== "1";
+      if (shouldOpen) {
+        queue
+          .run(() => openBrowser())
+          .then(() => log.info("Окно браузера открыто. При необходимости войдите в Яндекс ID — сессия сохранится."))
+          .catch((err) =>
+            log.warn(`Не удалось открыть браузер: ${err.message}. Запустите open-alice.cmd или укажите путь в alice-bridge/config.json -> browser.executablePath.`)
+          );
+      }
+      return { port: addr.port, url };
     },
     async close() {
       await shutdown("close()");

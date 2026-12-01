@@ -2,13 +2,24 @@
 chcp 65001 >nul
 title Alice bridge
 cd /d "%~dp0"
-where node >nul 2>nul
-if errorlevel 1 (
-  echo [ERROR] Node.js не найден в PATH. Нужен Node 20+.
-  pause
-  exit /b 1
+
+set "NODE=%~dp0runtime\node.exe"
+if not exist "%NODE%" (
+  where node >nul 2>nul
+  if errorlevel 1 (
+    echo [ERROR] Node.js not found.
+    echo Use the full package with runtime\node.exe or install Node 20+.
+    pause
+    exit /b 1
+  )
+  set "NODE=node"
 )
-node alice-bridge\bridge.mjs
+
+echo Starting Alice bridge...
+echo A browser window should open in a few seconds.
+echo Keep this window open. Press Ctrl+C to stop.
 echo.
-echo Мост остановлен. Код выхода: %errorlevel%
+"%NODE%" alice-bridge\bridge.mjs
+echo.
+echo Bridge stopped. Code: %errorlevel%
 pause

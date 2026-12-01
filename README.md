@@ -41,10 +41,14 @@ opencode (локальная модель, LM Studio)
 node scripts/package.mjs
 ```
 
-Появятся `dist/opencode-alice-lite-0.1.0.zip` (нужен установленный Node) и
-`dist/opencode-alice-full-0.1.0.zip` (с `runtime/node.exe`, Node не нужен).
+Появятся `dist/opencode-alice-lite-0.1.1.zip` (нужен установленный Node) и
+`dist/opencode-alice-full-0.1.1.zip` (с `runtime/node.exe`, Node не нужен).
 
 На другом ПК: распаковать → `install.cmd` → `start-alice.cmd` → перезапустить opencode.
+`start-alice.cmd` сам открывает окно браузера; если оно закрылось — `open-alice.cmd`,
+проверка — `test-alice.cmd` и `doctor.cmd`. Вход в Яндекс ID не обязателен: гостевой
+режим работает.
+
 Установщик кладёт рантайм в `%LOCALAPPDATA%\opencode-alice`, прописывает MCP `alice`
 в `~/.config/opencode/opencode.json` и правила в `~/.config/opencode/AGENTS.md`.
 После этого `alice_ask` доступен в любом проекте, а не только в этой папке.
@@ -69,16 +73,23 @@ node scripts/package.mjs
 
    Впишите полученный `lmstudio/...` в `opencode.jsonc` → `"model"`.
 
-3. Запустить мост (окно браузера откроется и останется открытым):
+3. Запустить мост. Окно браузера откроется автоматически:
 
    ```powershell
    start-alice.cmd
    ```
 
-   Первый запуск: при необходимости войдите в Яндекс ID и пройдите капчу. Профиль хранится
-   в `alice-bridge/profile/`, поэтому повторно входить не нужно.
+   Вход в Яндекс ID не обязателен — работает гостевой режим. Если вход не получается,
+   просто пропустите его. Профиль хранится в `alice-bridge/profile/`.
+   Если окно закрылось — `open-alice.cmd`, диагностика — `doctor.cmd`.
 
 4. Проверить живой вопрос:
+
+   ```powershell
+   test-alice.cmd
+   ```
+
+   Или напрямую:
 
    ```powershell
    node scripts/smoke.mjs "Сколько будет 2+2? Ответь одним числом."
@@ -89,12 +100,13 @@ node scripts/package.mjs
 5. Запустить opencode из корня проекта, проверить `/mcps` (сервер `alice` должен быть connected)
    и попросить: «Спроси Алису, какая сейчас погода в Москве».
 
-Мост можно не запускать вручную: MCP-сервер поднимет его сам при первом вызове.
+Мост можно не запускать вручную: MCP-сервер поднимет его сам и откроет браузер
+(`browser.openOnStart`).
 
 ## Что внутри
 
-- `alice-bridge/bridge.mjs` — HTTP-сервер: `POST /ask`, `GET /health`, `POST /new-chat`,
-  `POST /calibrate`, `POST /shutdown`.
+- `alice-bridge/bridge.mjs` — HTTP-сервер: `POST /ask`, `GET /health`, `POST /open`,
+  `POST /new-chat`, `POST /calibrate`, `POST /shutdown`. При старте сам открывает браузер.
 - `alice-bridge/browser.mjs` — Chrome DevTools Protocol поверх `--remote-debugging-pipe`,
   без Playwright/Puppeteer. Доверенные (`isTrusted`) ввод и клики, ожидание гидрации SPA,
   определение капчи/логина, скриншоты ошибок.

@@ -16,9 +16,9 @@ import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const packageRoot = path.dirname(fileURLToPath(import.meta.url));
-const RUNTIME_ITEMS = ["alice-bridge", "alice-mcp", "scripts", "package.json", "README.md", "INSTALL.md", "start-alice.cmd", "stop-alice.cmd", "install.mjs", "install.cmd", "uninstall.cmd"];
+const RUNTIME_ITEMS = ["alice-bridge", "alice-mcp", "scripts", "package.json", "README.md", "INSTALL.md", "start-alice.cmd", "stop-alice.cmd", "open-alice.cmd", "test-alice.cmd", "doctor.cmd", "install.mjs", "install.cmd", "uninstall.cmd"];
 const SKIP_NAMES = new Set(["profile", "state", "node_modules", ".git"]);
 
 export function stripJsonc(text) {

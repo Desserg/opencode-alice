@@ -14,7 +14,7 @@ const projectDir = path.resolve(here, "..");
 const bridgePath = path.join(projectDir, "alice-bridge", "bridge.mjs");
 const BRIDGE_URL = (process.env.ALICE_BRIDGE_URL || "http://127.0.0.1:8765").replace(/\/+$/, "");
 const TOKEN = process.env.ALICE_BRIDGE_TOKEN || "";
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 
 const log = (...args) => console.error("[alice-mcp]", ...args);
 

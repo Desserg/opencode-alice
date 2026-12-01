@@ -17,6 +17,7 @@ function makeOverrides(profile, url) {
     aliceUrl: url,
     browser: {
       headless: true,
+      openOnStart: false,
       userDataDir: profile,
       extraArgs: ["--disable-gpu"]
     },
@@ -131,4 +132,44 @@ test("страница логина даёт auth_required", { skip }, async () 
     const data = await res.json();
     assert.equal(data.status, "auth_required", JSON.stringify(data));
   });
+});
+
+test("/open запускает браузер и возвращает адрес", { skip }, async () => {
+  await withBridge(pageUrl("normal"), async (base) => {
+    const res = await fetch(`${base}/open`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}"
+    });
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.status, "ok", JSON.stringify(data));
+    assert.match(data.url, /fake-alice\.html/);
+    const health = await (await fetch(`${base}/health`)).json();
+    assert.equal(health.browser.ready, true);
+  });
+});
+
+test("listen сам открывает браузер при openOnStart", { skip }, async () => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "alice-profile-"));
+  const baseOverrides = makeOverrides(profile, pageUrl("normal"));
+  const bridge = createBridge({
+    ...baseOverrides,
+    browser: { ...baseOverrides.browser, openOnStart: true }
+  });
+  const { url: base } = await bridge.listen();
+  try {
+    let ready = false;
+    for (let i = 0; i < 60; i++) {
+      const health = await (await fetch(`${base}/health`)).json();
+      if (health.browser?.ready) {
+        ready = true;
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    assert.equal(ready, true, "браузер не открылся автоматически");
+  } finally {
+    await bridge.close().catch(() => {});
+  }
 });
